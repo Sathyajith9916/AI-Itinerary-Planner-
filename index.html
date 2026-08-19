@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karnataka Unseen | AI Itinerary Planner & Offbeat Travel Discovery</title>
+  <meta name="description" content="Discover Karnataka's hidden gems and plan a sustainable trip combining famous and offbeat places with our interactive map and AI travel assistant.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  
+  <!-- Pannellum CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+  <!-- Layout Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fa-solid fa-compass fa-spin-slow"></i></div>
+        <div class="logo-text">
+          <h1>KARNATAKA <span>UNSEEN</span></h1>
+          <p class="subtitle">AI-Powered Offbeat Explorer</p>
+        </div>
+      </div>
+      
+      <!-- Tab Navigation Navigation Landmark -->
+      <nav class="main-nav" aria-label="Main Navigation">
+        <ul class="nav-tabs">
+          <li>
+            <button class="nav-tab active" id="tab-discover" data-target="panel-discover">
+              <i class="fa-solid fa-map"></i> Discover Map
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" id="tab-planner" data-target="panel-planner">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> AI Planner
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" id="tab-3d" data-target="panel-3d">
+              <i class="fa-solid fa-vr-cardboard"></i> 3D Explorer
+            </button>
+          </li>
+          <li>
+            <button class="nav-tab" id="tab-contribute" data-target="panel-contribute">
+              <i class="fa-solid fa-circle-plus"></i> Add Hidden Place
+            </button>
+          </li>
+        </ul>
+      </nav>
+      
+      <!-- Sustainability Stat / Mini Dashboard Widget -->
+      <div class="sustainability-badge-header">
+        <div class="badge-icon"><i class="fa-solid fa-leaf"></i></div>
+        <div class="badge-info">
+          <span class="label">Tourism Index</span>
+          <span class="val" id="tourism-index-val">Balanced (74/100)</span>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Main Workspace Container -->
+    <main class="workspace-main">
+      
+      <!-- Left Hand Side: Navigation Panels & Sidebars -->
+      <aside class="sidebar-container" aria-label="Sidebar Panel">
+        
+        <!-- PANEL 1: DISCOVER MAP -->
+        <section class="sidebar-panel active" id="panel-discover">
+          <div class="panel-header">
+            <h2>Explore Destinations</h2>
+            <p>Select offbeat or famous places across Karnataka</p>
+          </div>
+          
+          <!-- Search & Filter Controls -->
+          <div class="filter-controls">
+            <search class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="place-search" placeholder="Search waterfalls, forts, beaches..." aria-label="Search destinations">
+            </search>
+            
+            <div class="filter-tags">
+              <button class="filter-tag active" data-category="all">All</button>
+              <button class="filter-tag" data-category="famous"><span class="bullet famous"></span> Famous</button>
+              <button class="filter-tag" data-category="underrated"><span class="bullet underrated"></span> Offbeat</button>
+              <button class="filter-tag" data-category="hidden"><span class="bullet hidden-added"></span> Hidden</button>
+            </div>
+            
+            <div class="filter-subgroups">
+              <select id="filter-type" aria-label="Filter by type">
+                <option value="all">All Types</option>
+                <option value="waterfall">Waterfalls</option>
+                <option value="heritage">Heritage & Forts</option>
+                <option value="nature">Nature & Hills</option>
+                <option value="beach">Beaches</option>
+                <option value="trekking">Trekking Trails</option>
+              </select>
+              <select id="filter-crowd" aria-label="Filter by crowd level">
+                <option value="all">Any Crowd Level</option>
+                <option value="low">🟢 Low Crowd Only</option>
+                <option value="medium">🟡 Medium Crowd</option>
+                <option value="high">🔴 High Crowd</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Destinations List -->
+          <div class="places-list" id="places-list-container" role="list">
+            <!-- Dynamically populated place cards -->
+          </div>
+        </section>
+        
+        <!-- PANEL 2: AI TRIP PLANNER -->
+        <section class="sidebar-panel" id="panel-planner">
+          <div class="panel-header">
+            <h2>AI Travel Planner</h2>
+            <p>Tell the AI what kind of trip you want, and watch it plan.</p>
+          </div>
+          
+          <!-- Chat History -->
+          <div class="chat-container">
+            <div class="chat-messages" id="chat-messages-box">
+              <div class="chat-msg assistant">
+                <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="msg-content">
+                  <p>Namaskara! I am your <strong>Unseen AI Travel Guide</strong>. 🌿</p>
+                  <p>I can help you build custom itineraries that blend legendary tourist spots with beautiful, crowd-free offbeat gems nearby.</p>
+                  <p>How many days do you have, where are you starting from, and what do you enjoy doing?</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Quick Start Prompts -->
+            <div class="quick-prompts">
+              <p class="quick-label">Try these travel prompts:</p>
+              <div class="prompt-chips">
+                <button class="prompt-chip" data-prompt="I have 3 days starting from Bangalore. I love pristine waterfalls, landscape photography, and want to avoid crowded spots. My budget is ₹6000.">
+                  🌊 3 Days: Waterfalls & Photo Tour
+                </button>
+                <button class="prompt-chip" data-prompt="We want a 4-day heritage trip. We want to see Hampi but also want to visit lesser-known historical sites and lakes nearby.">
+                  🏛️ 4 Days: Hampi & Quiet Heritage
+                </button>
+                <button class="prompt-chip" data-prompt="I want a 2-day budget monsoon trip from Mangalore, focused on nature trails and green forts.">
+                  🌲 2 Days: Rainforest & Forts
+                </button>
+              </div>
+            </div>
+            
+            <!-- Input Area -->
+            <form class="chat-input-form" id="chat-input-form">
+              <input type="text" id="chat-user-input" placeholder="Type your travel preferences here..." aria-label="Type travel preferences" required>
+              <button type="submit" class="btn-send-chat" aria-label="Send message">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+        
+        <!-- PANEL 3: 3D VIRTUAL TOUR -->
+        <section class="sidebar-panel" id="panel-3d">
+          <div class="panel-header">
+            <h2>3D / 360° Virtual Explorer</h2>
+            <p>Explore selected locations in high definition 360° views before visiting.</p>
+          </div>
+          
+          <div class="tour-selector">
+            <p class="section-subtitle">Select a destination to explore:</p>
+            <div class="tour-grid">
+              <button class="tour-option-btn active" data-panorama="hampi">
+                <div class="tour-thumb hampi-thumb"></div>
+                <span>Stone Chariot, Hampi</span>
+              </button>
+              <button class="tour-option-btn" data-panorama="cavaledurga">
+                <div class="tour-thumb cavaledurga-thumb"></div>
+                <span>Kavaledurga Fort</span>
+              </button>
+              <button class="tour-option-btn" data-panorama="mirjan">
+                <div class="tour-thumb mirjan-thumb"></div>
+                <span>Mirjan Fort</span>
+              </button>
+              <button class="tour-option-btn" data-panorama="apsarakonda">
+                <div class="tour-thumb apsarakonda-thumb"></div>
+                <span>Apsarakonda Falls</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="panorama-instructions">
+            <i class="fa-solid fa-arrows-to-eye"></i>
+            <p>Click and drag in the 3D window on the right to look around. Scroll to zoom in/out.</p>
+          </div>
+        </section>
+        
+        <!-- PANEL 4: ADD HIDDEN PLACE -->
+        <section class="sidebar-panel" id="panel-contribute">
+          <div class="panel-header">
+            <h2>Add Hidden Place</h2>
+            <p>Are you a local or an offbeat explorer? Share a lesser-known gem with the community!</p>
+          </div>
+          
+          <form id="submission-form" class="submission-form">
+            <div class="form-group">
+              <label for="submit-name">Place Name *</label>
+              <input type="text" id="submit-name" required placeholder="e.g. Bandaje Arbi Falls">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="submit-type">Type *</label>
+                <select id="submit-type" required>
+                  <option value="waterfall">Waterfall</option>
+                  <option value="heritage">Heritage & Fort</option>
+                  <option value="nature">Nature & Hills</option>
+                  <option value="beach">Beach</option>
+                  <option value="trekking">Trekking Trail</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="submit-district">District *</label>
+                <input type="text" id="submit-district" required placeholder="e.g. Dakshina Kannada">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>Location Coordinates *</label>
+              <div class="coords-selector-box">
+                <p class="coord-status"><i class="fa-solid fa-location-dot"></i> <span id="submit-coord-text">Click on the map to pin location</span></p>
+                <input type="hidden" id="submit-lat" required>
+                <input type="hidden" id="submit-lng" required>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="submit-desc">Description *</label>
+              <textarea id="submit-desc" rows="3" required placeholder="Explain why this place is unique, how to reach it, and crowd details..."></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="submit-video">Video Link / Photo Link</label>
+              <input type="url" id="submit-video" placeholder="YouTube, Drive, or image URL">
+            </div>
+            
+            <button type="submit" class="btn-submit-place">
+              <i class="fa-solid fa-share-from-square"></i> Submit for Verification
+            </button>
+          </form>
+          
+          <!-- Verification Timeline Simulation -->
+          <div class="verification-timeline" id="verification-progress" style="display: none;">
+            <h3>Verification Pipeline Status</h3>
+            <div class="timeline-steps">
+              <div class="timeline-step" id="step-user">
+                <div class="step-icon"><i class="fa-solid fa-user-edit"></i></div>
+                <div class="step-details">
+                  <p class="step-title">Submitted</p>
+                  <p class="step-desc">Content received</p>
+                </div>
+              </div>
+              <div class="timeline-step" id="step-ai">
+                <div class="step-icon"><i class="fa-solid fa-brain"></i></div>
+                <div class="step-details">
+                  <p class="step-title">AI Validation</p>
+                  <p class="step-desc">Verifying safety & coordinates</p>
+                </div>
+              </div>
+              <div class="timeline-step" id="step-community">
+                <div class="step-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="step-details">
+                  <p class="step-title">Community Review</p>
+                  <p class="step-desc">Awaiting local consensus</p>
+                </div>
+              </div>
+              <div class="timeline-step" id="step-admin">
+                <div class="step-icon"><i class="fa-solid fa-user-shield"></i></div>
+                <div class="step-details">
+                  <p class="step-title">Published</p>
+                  <p class="step-desc">Added to Karnataka Map!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+      </aside>
+      
+      <!-- Right Hand Side: Map Viewport / 3D Scene Viewport -->
+      <section class="viewer-container" aria-label="Visual Workspace">
+        
+        <!-- View 1: Map Viewport -->
+        <div class="viewer-tab-content active" id="viewer-map">
+          <!-- Leaflet Map Container -->
+          <div id="map"></div>
+          
+          <!-- Legend Overlay -->
+          <div class="map-legend-overlay">
+            <h3>Tourism Markers</h3>
+            <div class="legend-items">
+              <div class="legend-item"><span class="legend-pin blue"></span> Famous spots (High crowd)</div>
+              <div class="legend-item"><span class="legend-pin green"></span> Offbeat destinations (Low crowd)</div>
+              <div class="legend-item"><span class="legend-pin purple"></span> Hidden / Community added</div>
+            </div>
+          </div>
+          
+          <!-- Itinerary Header Overlay (only visible when itinerary is generated) -->
+          <div class="itinerary-map-overlay" id="itinerary-map-overlay" style="display: none;">
+            <div class="itinerary-overlay-header">
+              <h3><i class="fa-solid fa-route"></i> Generated Route</h3>
+              <button class="btn-close-overlay" id="btn-close-itinerary-overlay" aria-label="Close route overlay">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div class="itinerary-overlay-body" id="itinerary-overlay-route-list">
+              <!-- Route items listed -->
+            </div>
+            <div class="itinerary-overlay-actions">
+              <button class="btn-action-primary" id="btn-print-itinerary"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- View 2: 3D Panorama Viewport -->
+        <div class="viewer-tab-content" id="viewer-3d">
+          <div id="panorama-viewer"></div>
+          
+          <!-- Title Overlay inside the 3D view -->
+          <div class="panorama-title-overlay">
+            <h3 id="pano-title">Stone Chariot, Hampi</h3>
+            <p id="pano-desc">Explore the ruins in 360 degrees</p>
+          </div>
+        </div>
+        
+      </section>
+      
+    </main>
+    
+  </div>
+  
+  <!-- DIALOG OVERLAYS -->
+  
+  <!-- Place Details Modal Dialog -->
+  <!-- Using Native HTML <dialog> elements in accordance with HTML guidelines -->
+  <dialog id="place-details-dialog" class="place-dialog">
+    <div class="dialog-content-wrapper" id="dialog-content-box">
+      <!-- Dynamically filled with JS -->
+    </div>
+  </dialog>
+  
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Pannellum JS -->
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+  
+  <!-- Custom JS Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
